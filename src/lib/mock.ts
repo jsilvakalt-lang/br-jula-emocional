@@ -24,14 +24,3 @@ export const recursos: Recurso[] = [
   { id: "r5", titulo: "Cuento: la nube gris", tipo: "Lectura", edad: "5–9", minutos: 8, descripcion: "Relato breve para conversar sobre la tristeza." },
   { id: "r6", titulo: "Escaneo corporal", tipo: "Relajación", edad: "10–18", minutos: 12, descripcion: "Audio guiado de atención al cuerpo." },
 ];
-
-export const emociones = [
-  { nombre: "Alegría", emoji: "☀️", tono: "bg-sand" },
-  { nombre: "Calma", emoji: "🌿", tono: "bg-sage-soft" },
-  { nombre: "Tristeza", emoji: "🌧️", tono: "bg-muted" },
-  { nombre: "Enojo", emoji: "🔥", tono: "bg-clay-soft" },
-  { nombre: "Miedo", emoji: "🌙", tono: "bg-secondary" },
-  { nombre: "Sorpresa", emoji: "✨", tono: "bg-sand" },
-  { nombre: "Vergüenza", emoji: "🍂", tono: "bg-clay-soft" },
-  { nombre: "Orgullo", emoji: "🌻", tono: "bg-sage-soft" },
-];
