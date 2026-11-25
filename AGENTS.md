@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Prototype uses static mock data in src/lib/mock.ts; replace with real data sources when accounts/realtime are added (keeps UI decoupled from storage).
+- Psychologist area is a layout route (psicologa.tsx) with child pages; patient and room are standalone routes (separate spaces, future per-role guards).
