@@ -14,7 +14,7 @@ const cats: { nombre: string; preguntas: [string, Nivel][] }[] = [
   { nombre: "Cosas que le preocupan", preguntas: [["¿Hay algo que te ponga nervioso o nerviosa?", 1], ["¿Qué haces cuando algo te preocupa?", 2], ["¿A quién le cuentas cuando algo te preocupa?", 2], ["¿Qué preocupación te gustaría dejar de cargar?", 3]] },
   { nombre: "Fortalezas", preguntas: [["¿Qué es algo que te sale muy bien?", 1], ["¿Qué es algo que te resulta fácil?", 1], ["¿Qué es algo que te gustaría mejorar?", 2], ["¿Qué es lo que más valoras de ti?", 3]] },
 ];
-const maxNivel: Record<Edad, Nivel> = { infantil: 1, mayores: 2, adolescentes: 3 };
+const maxNivel: Record<Edad, Nivel> = { ninos: 2, adolescentes: 3 };
 const nombresNivel = ["", "Ligera", "Media", "Profunda"];
 type Carta = { cat: string; texto: string; nivel: Nivel };
 

@@ -1,11 +1,10 @@
 // Contenido de las actividades emocionales. Definiciones orientativas: cada persona puede vivir las emociones de forma distinta.
 export type EmocionId = "alegria" | "tristeza" | "enojo" | "calma" | "miedo" | "sorpresa" | "verguenza" | "frustracion" | "ansiedad";
-export type Edad = "infantil" | "mayores" | "adolescentes";
+export type Edad = "ninos" | "adolescentes";
 
 export const edades: { id: Edad; label: string }[] = [
-  { id: "infantil", label: "Infantil" },
-  { id: "mayores", label: "Niños mayores" },
-  { id: "adolescentes", label: "Adolescentes" },
+  { id: "ninos", label: "Niños · 4 a 11" },
+  { id: "adolescentes", label: "Adolescentes · 12 a 18" },
 ];
 
 export type Emocion = { id: EmocionId; nombre: string; definicion: string; fondo: string; tinta: string };
@@ -23,14 +22,12 @@ export const emociones: Emocion[] = [
 ];
 
 export const preguntasExplorar: Record<Edad, string[]> = {
-  infantil: ["¿Cuándo te has sentido así?", "¿Qué cosas hacen que aparezca?", "¿En qué parte del cuerpo la sientes?", "¿Qué haces cuando te sientes así?", "¿Qué te ayuda cuando aparece?"],
-  mayores: ["¿Cuándo has sentido esta emoción?", "¿Qué cosas hacen que aparezca?", "¿Cómo se siente en tu cuerpo?", "¿Qué haces cuando te sientes así?", "¿Qué te ayuda cuando aparece?"],
+  ninos: ["¿Cuándo has sentido esta emoción?", "¿Qué cosas hacen que aparezca?", "¿Cómo se siente en tu cuerpo?", "¿Qué haces cuando te sientes así?", "¿Qué te ayuda cuando aparece?"],
   adolescentes: ["¿En qué situaciones recientes has sentido esta emoción?", "¿Qué suele hacer que aparezca?", "¿Cómo la notas en tu cuerpo?", "¿Qué sueles hacer cuando te sientes así?", "¿Qué te ayuda, o qué te gustaría que te ayudara, cuando aparece?"],
 };
 
 export const preguntaRuleta: Record<Edad, (nombre: string) => string> = {
-  infantil: (n) => `¿Te acuerdas de un día en que sentiste ${n.toLowerCase()}?`,
-  mayores: (n) => `Cuenta una vez en que sentiste ${n.toLowerCase()}. ¿Qué pasó?`,
+  ninos: (n) => `Cuenta una vez en que sentiste ${n.toLowerCase()}. ¿Qué pasó?`,
   adolescentes: (n) => `¿Qué situación reciente asocias con la ${n.toLowerCase()} y cómo reaccionaste?`,
 };
 

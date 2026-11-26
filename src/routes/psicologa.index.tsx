@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, CheckCircle2, Users, Video } from "lucide-react";
 import { Card, PageHeader, Pill, PrototypeNotice, btn } from "@/components/app/ui";
 import { sesiones, recursos } from "@/lib/mock";
+import { areas } from "@/lib/actividades";
+import { EmotionFace } from "@/components/app/EmotionFace";
 
 export const Route = createFileRoute("/psicologa/")({
   head: () => ({ meta: [
@@ -30,6 +32,15 @@ function Inicio() {
             <p className="font-display text-4xl text-foreground">{s.valor}</p>
             <p className="mt-1 text-sm text-muted-foreground">{s.label}</p>
           </Card>
+        ))}
+      </div>
+      <h2 className="mb-4 mt-10 text-xl">Áreas de trabajo</h2>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {areas.map((a) => (
+          <Link key={a.id} to="/psicologa/biblioteca" search={{ area: a.id }} className={`flex items-center gap-3 rounded-2xl p-4 shadow-soft transition hover:-translate-y-0.5 ${a.fondo}`}>
+            <EmotionFace id={a.cara} className="h-12 w-12 shrink-0" />
+            <div><p className="text-xs text-muted-foreground">Área {a.numero}</p><p className="font-display text-lg leading-tight">{a.nombre}</p></div>
+          </Link>
         ))}
       </div>
       <div className="mt-6 grid gap-5 lg:grid-cols-3">

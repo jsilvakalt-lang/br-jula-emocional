@@ -9,8 +9,7 @@ const luces: { id: Luz; titulo: string; color: string; explicacion: string; preg
   { id: "verde", titulo: "Verde · Actúo", color: "bg-semaforo-verde", explicacion: "Elijo cómo actuar de una manera que me ayude a resolver la situación sin hacerme daño ni dañar a otras personas.", preguntas: ["¿Qué opción voy a elegir?", "¿Cómo puedo expresarme?", "¿Qué puedo hacer para resolverlo?"], estrategias: ["Conversar", "Expresar lo que necesito", "Buscar una solución", "Pedir ayuda si la necesito"] },
 ];
 const situaciones: Record<Edad, string[]> = {
-  infantil: ["Un compañero rompe mi dibujo sin querer.", "Pierdo en un juego que me gustaba mucho.", "Mi hermano no me presta su juguete."],
-  mayores: ["No me eligen para el equipo en educación física.", "Un amigo cuenta algo mío que le pedí guardar.", "Me sale mal una prueba para la que estudié."],
+  ninos: ["Un compañero rompe mi dibujo sin querer.", "Pierdo en un juego que me gustaba mucho.", "No me eligen para el equipo en educación física.", "Me sale mal una prueba para la que estudié."],
   adolescentes: ["Veo que mis amigos hicieron un plan sin invitarme.", "Recibo un comentario incómodo en redes sociales.", "Discuto con mi familia por el uso del celular."],
 };
 
