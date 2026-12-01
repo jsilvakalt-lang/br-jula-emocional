@@ -17,7 +17,7 @@ export function Tarjetas({ rol, edad }: { rol: string; edad: Edad }) {
       {sel ? (
         <Card className="animate-in fade-in zoom-in-95 duration-300 p-0 overflow-hidden">
           <div className={`flex flex-col items-center gap-3 p-8 ${sel.fondo}`}>
-            <EmotionFace id={sel.id} sobrio={sobrio} className="h-32 w-32 sm:h-40 sm:w-40" />
+            <span className="rounded-full bg-card/70 p-3"><EmotionFace id={sel.id} sobrio={sobrio} className="h-32 w-32 sm:h-40 sm:w-40" /></span>
             <h2 className="text-3xl">{sel.nombre}</h2>
           </div>
           <div className="space-y-6 p-6 sm:p-8">
@@ -42,7 +42,7 @@ export function Tarjetas({ rol, edad }: { rol: string; edad: Edad }) {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           {emociones.map((e) => (
             <button key={e.id} onClick={() => abrir(e)} className={`group flex flex-col items-center justify-center rounded-2xl ${sobrio ? "bg-card border border-border" : e.fondo} p-4 shadow-soft transition hover:-translate-y-1 sm:p-6`}>
-              <EmotionFace id={e.id} sobrio={sobrio} className="h-20 w-20 transition group-hover:scale-105 sm:h-24 sm:w-24" />
+              <span className="rounded-full bg-card/70 p-2"><EmotionFace id={e.id} sobrio={sobrio} className="h-20 w-20 transition group-hover:scale-105 sm:h-24 sm:w-24" /></span>
               <span className="mt-3 font-display text-lg">{e.nombre}</span>
             </button>
           ))}
