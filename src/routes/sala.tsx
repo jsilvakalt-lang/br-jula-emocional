@@ -13,8 +13,16 @@ import { salaTabs, type SalaTab } from "@/lib/actividades";
 import { edades, type Edad } from "@/lib/emociones";
 
 export const Route = createFileRoute("/sala")({
-  validateSearch: (s: Record<string, unknown>): { actividad?: SalaTab } =>
-    salaTabs.includes(s["actividad"] as SalaTab) ? { actividad: s["actividad"] as SalaTab } : {},
+  validateSearch: (s: Record<string, unknown>): { actividad?: SalaTab; grupo?: Edad; incluir?: SalaTab[] } => {
+    const out: { actividad?: SalaTab; grupo?: Edad; incluir?: SalaTab[] } = {};
+    if (salaTabs.includes(s["actividad"] as SalaTab)) out.actividad = s["actividad"] as SalaTab;
+    if (s["grupo"] === "ninos" || s["grupo"] === "adolescentes") out.grupo = s["grupo"];
+    if (Array.isArray(s["incluir"])) {
+      const lista = s["incluir"].filter((t): t is SalaTab => salaTabs.includes(t as SalaTab));
+      if (lista.length) out.incluir = lista;
+    }
+    return out;
+  },
   head: () => ({ meta: [
     { title: "Sala interactiva · Raíz" },
     { name: "description", content: "Actividades para la sesión: emociones, mapa corporal, semáforo, cartas para conocernos y pizarra." },
@@ -37,17 +45,18 @@ const tabs: { id: SalaTab; label: string; icon: typeof Brush }[] = [
 ];
 
 function Sala() {
-  const { actividad } = Route.useSearch();
+  const { actividad, grupo, incluir } = Route.useSearch();
   const navigate = useNavigate({ from: "/sala" });
-  const tab = actividad ?? "pizarra";
+  const visibles = incluir ? tabs.filter((t) => incluir.includes(t.id)) : tabs;
+  const tab = actividad ?? visibles[0]?.id ?? "pizarra";
   const [rol, setRol] = useState<"Psicóloga" | "Paciente">("Psicóloga");
-  const [edad, setEdad] = useState<Edad>("ninos");
+  const [edad, setEdad] = useState<Edad>(grupo ?? "ninos");
   return (
     <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4">
-          <Link to="/psicologa" className="font-display text-2xl">Raíz</Link>
-          <span className="text-sm text-muted-foreground">Sala con Tomás R.</span>
+          <Link to="/psicologa/salas" className="font-display text-2xl">Raíz</Link>
+          <span className="text-sm text-muted-foreground">Sala de sesión</span>
         </div>
         <div className="flex flex-wrap gap-2">
           <div className="inline-flex rounded-full bg-muted p-1 text-sm" role="group" aria-label="Edad">
@@ -59,8 +68,8 @@ function Sala() {
         </div>
       </div>
       <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
-        {tabs.map((t) => (
-          <button key={t.id} onClick={() => navigate({ search: { actividad: t.id }, replace: true })} className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm transition ${tab === t.id ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}><t.icon className="h-4 w-4" />{t.label}</button>
+        {visibles.map((t) => (
+          <button key={t.id} onClick={() => navigate({ search: (prev) => ({ ...prev, actividad: t.id }), replace: true })} className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm transition ${tab === t.id ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}><t.icon className="h-4 w-4" />{t.label}</button>
         ))}
       </div>
       <div className="mt-6">

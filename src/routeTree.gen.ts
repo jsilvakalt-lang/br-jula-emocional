@@ -10,24 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PacienteRouteImport } from './routes/paciente'
 import { Route as PsicologaRouteImport } from './routes/psicologa'
 import { Route as SalaRouteImport } from './routes/sala'
 import { Route as PsicologaIndexRouteImport } from './routes/psicologa.index'
-import { Route as PsicologaAgendaRouteImport } from './routes/psicologa.agenda'
-import { Route as PsicologaAsignacionesRouteImport } from './routes/psicologa.asignaciones'
 import { Route as PsicologaBibliotecaRouteImport } from './routes/psicologa.biblioteca'
-import { Route as PsicologaPacientesRouteImport } from './routes/psicologa.pacientes'
 import { Route as PsicologaSalasRouteImport } from './routes/psicologa.salas'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PacienteRoute = PacienteRouteImport.update({
-  id: '/paciente',
-  path: '/paciente',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PsicologaRoute = PsicologaRouteImport.update({
@@ -45,24 +36,9 @@ const PsicologaIndexRoute = PsicologaIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PsicologaRoute,
 } as any)
-const PsicologaAgendaRoute = PsicologaAgendaRouteImport.update({
-  id: '/agenda',
-  path: '/agenda',
-  getParentRoute: () => PsicologaRoute,
-} as any)
-const PsicologaAsignacionesRoute = PsicologaAsignacionesRouteImport.update({
-  id: '/asignaciones',
-  path: '/asignaciones',
-  getParentRoute: () => PsicologaRoute,
-} as any)
 const PsicologaBibliotecaRoute = PsicologaBibliotecaRouteImport.update({
   id: '/biblioteca',
   path: '/biblioteca',
-  getParentRoute: () => PsicologaRoute,
-} as any)
-const PsicologaPacientesRoute = PsicologaPacientesRouteImport.update({
-  id: '/pacientes',
-  path: '/pacientes',
   getParentRoute: () => PsicologaRoute,
 } as any)
 const PsicologaSalasRoute = PsicologaSalasRouteImport.update({
@@ -73,37 +49,25 @@ const PsicologaSalasRoute = PsicologaSalasRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/paciente': typeof PacienteRoute
   '/psicologa': typeof PsicologaRouteWithChildren
   '/sala': typeof SalaRoute
-  '/psicologa/agenda': typeof PsicologaAgendaRoute
-  '/psicologa/asignaciones': typeof PsicologaAsignacionesRoute
   '/psicologa/biblioteca': typeof PsicologaBibliotecaRoute
-  '/psicologa/pacientes': typeof PsicologaPacientesRoute
   '/psicologa/salas': typeof PsicologaSalasRoute
   '/psicologa/': typeof PsicologaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/paciente': typeof PacienteRoute
   '/sala': typeof SalaRoute
-  '/psicologa/agenda': typeof PsicologaAgendaRoute
-  '/psicologa/asignaciones': typeof PsicologaAsignacionesRoute
   '/psicologa/biblioteca': typeof PsicologaBibliotecaRoute
-  '/psicologa/pacientes': typeof PsicologaPacientesRoute
   '/psicologa/salas': typeof PsicologaSalasRoute
   '/psicologa': typeof PsicologaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/paciente': typeof PacienteRoute
   '/psicologa': typeof PsicologaRouteWithChildren
   '/sala': typeof SalaRoute
-  '/psicologa/agenda': typeof PsicologaAgendaRoute
-  '/psicologa/asignaciones': typeof PsicologaAsignacionesRoute
   '/psicologa/biblioteca': typeof PsicologaBibliotecaRoute
-  '/psicologa/pacientes': typeof PsicologaPacientesRoute
   '/psicologa/salas': typeof PsicologaSalasRoute
   '/psicologa/': typeof PsicologaIndexRoute
 }
@@ -111,43 +75,26 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/paciente'
     | '/psicologa'
     | '/sala'
-    | '/psicologa/agenda'
-    | '/psicologa/asignaciones'
     | '/psicologa/biblioteca'
-    | '/psicologa/pacientes'
     | '/psicologa/salas'
     | '/psicologa/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/paciente'
-    | '/sala'
-    | '/psicologa/agenda'
-    | '/psicologa/asignaciones'
-    | '/psicologa/biblioteca'
-    | '/psicologa/pacientes'
-    | '/psicologa/salas'
-    | '/psicologa'
+    '/' | '/sala' | '/psicologa/biblioteca' | '/psicologa/salas' | '/psicologa'
   id:
     | '__root__'
     | '/'
-    | '/paciente'
     | '/psicologa'
     | '/sala'
-    | '/psicologa/agenda'
-    | '/psicologa/asignaciones'
     | '/psicologa/biblioteca'
-    | '/psicologa/pacientes'
     | '/psicologa/salas'
     | '/psicologa/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  PacienteRoute: typeof PacienteRoute
   PsicologaRoute: typeof PsicologaRouteWithChildren
   SalaRoute: typeof SalaRoute
 }
@@ -159,13 +106,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/paciente': {
-      id: '/paciente'
-      path: '/paciente'
-      fullPath: '/paciente'
-      preLoaderRoute: typeof PacienteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/psicologa': {
@@ -189,32 +129,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PsicologaIndexRouteImport
       parentRoute: typeof PsicologaRoute
     }
-    '/psicologa/agenda': {
-      id: '/psicologa/agenda'
-      path: '/agenda'
-      fullPath: '/psicologa/agenda'
-      preLoaderRoute: typeof PsicologaAgendaRouteImport
-      parentRoute: typeof PsicologaRoute
-    }
-    '/psicologa/asignaciones': {
-      id: '/psicologa/asignaciones'
-      path: '/asignaciones'
-      fullPath: '/psicologa/asignaciones'
-      preLoaderRoute: typeof PsicologaAsignacionesRouteImport
-      parentRoute: typeof PsicologaRoute
-    }
     '/psicologa/biblioteca': {
       id: '/psicologa/biblioteca'
       path: '/biblioteca'
       fullPath: '/psicologa/biblioteca'
       preLoaderRoute: typeof PsicologaBibliotecaRouteImport
-      parentRoute: typeof PsicologaRoute
-    }
-    '/psicologa/pacientes': {
-      id: '/psicologa/pacientes'
-      path: '/pacientes'
-      fullPath: '/psicologa/pacientes'
-      preLoaderRoute: typeof PsicologaPacientesRouteImport
       parentRoute: typeof PsicologaRoute
     }
     '/psicologa/salas': {
@@ -228,19 +147,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface PsicologaRouteChildren {
-  PsicologaAgendaRoute: typeof PsicologaAgendaRoute
-  PsicologaAsignacionesRoute: typeof PsicologaAsignacionesRoute
   PsicologaBibliotecaRoute: typeof PsicologaBibliotecaRoute
-  PsicologaPacientesRoute: typeof PsicologaPacientesRoute
   PsicologaSalasRoute: typeof PsicologaSalasRoute
   PsicologaIndexRoute: typeof PsicologaIndexRoute
 }
 
 const PsicologaRouteChildren: PsicologaRouteChildren = {
-  PsicologaAgendaRoute: PsicologaAgendaRoute,
-  PsicologaAsignacionesRoute: PsicologaAsignacionesRoute,
   PsicologaBibliotecaRoute: PsicologaBibliotecaRoute,
-  PsicologaPacientesRoute: PsicologaPacientesRoute,
   PsicologaSalasRoute: PsicologaSalasRoute,
   PsicologaIndexRoute: PsicologaIndexRoute,
 }
@@ -251,7 +164,6 @@ const PsicologaRouteWithChildren = PsicologaRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  PacienteRoute: PacienteRoute,
   PsicologaRoute: PsicologaRouteWithChildren,
   SalaRoute: SalaRoute,
 }

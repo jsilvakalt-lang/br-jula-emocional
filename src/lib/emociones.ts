@@ -3,7 +3,7 @@ export type EmocionId = "alegria" | "tristeza" | "enojo" | "calma" | "miedo" | "
 export type Edad = "ninos" | "adolescentes";
 
 export const edades: { id: Edad; label: string }[] = [
-  { id: "ninos", label: "Niños · 4 a 11" },
+  { id: "ninos", label: "Niños · 6 a 11" },
   { id: "adolescentes", label: "Adolescentes · 12 a 18" },
 ];
 
