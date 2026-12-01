@@ -29,5 +29,5 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Prototype uses static mock data in src/lib/mock.ts; replace with real data sources when accounts/realtime are added (keeps UI decoupled from storage).
-- Psychologist area is a layout route (psicologa.tsx) with child pages; patient and room are standalone routes (separate spaces, future per-role guards).
+- Raíz has no patient accounts, agenda or patient list by design (privacy). Sessions will use temporary rooms joined by link.
+- Psychologist area is a layout route (psicologa.tsx) with two pages: biblioteca and salas. The room (/sala) is a standalone route.

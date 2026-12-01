@@ -1,73 +1,32 @@
-# Brújula Emocional
+# Raíz
 
-Quiero crear una plataforma web para uso profesional de una psicóloga clínica que trabaja con niños y adolescentes.
+**Un espacio para conocerse, comprenderse y desarrollar recursos.**
 
-El diseño debe ser cálido, minimalista, moderno y profesional. Utilizar una paleta de colores suaves: crema, beige, arena, verde salvia y tonos tierra. La interfaz debe ser limpia, ordenada, intuitiva y fácil de utilizar.
+Plataforma web con herramientas y actividades interactivas que complementan el trabajo terapéutico de una psicóloga clínica con niños (6 a 11 años) y adolescentes (12 a 18 años). La usa la psicóloga junto con su paciente durante la sesión.
 
-La plataforma tendrá dos espacios diferenciados:
+Raíz no diagnostica, no reemplaza la terapia y no es una ficha clínica.
 
-1. Panel de psicóloga
+## Principios de privacidad
 
-Página de inicio con resumen de la actividad.
+- Sin cuentas ni perfiles de pacientes.
+- Sin fichas clínicas, diagnósticos, notas privadas ni historial.
+- Las sesiones usarán salas temporales a las que el paciente entra con un enlace (pendiente de construir).
+- No se debe afirmar que los datos se eliminan o que las salas son seguras hasta que eso esté implementado y comprobado.
 
-Agenda de sesiones.
+## Estado actual
 
-Listado de pacientes.
+Prototipo con información ficticia. Varias actividades funcionan de forma local en un solo dispositivo. **Aún no existen** salas con enlace, sincronización en tiempo real, clave de acceso, exportación a PDF ni borrado de datos.
 
-Biblioteca de actividades y recursos.
+Estructura: cuatro áreas (Conocerme y valorarme, Comprender lo que me pasa, Regularme y afrontar, Conectar con otros) más una actividad transversal. Ver `roadmap.md`.
 
-Acceso para crear salas interactivas.
-
-Gestión de las actividades que cada paciente puede realizar fuera de sesión.
-
-2. Espacio del paciente
-
-Interfaz sencilla y amigable.
-
-Acceso a las actividades que la psicóloga le haya asignado.
-
-Posibilidad de realizar ejercicios y revisar actividades anteriores.
-
-Diseño adaptable a niños y adolescentes, evitando una apariencia demasiado infantil.
-
-3. Sala interactiva
-
-Espacio compartido entre psicóloga y paciente.
-
-Pizarra digital colaborativa.
-
-Tarjetas de emociones.
-
-Ruleta de emociones.
-
-Actividades interactivas y juegos.
-
-Ambos usuarios deben poder interactuar con el contenido.
-
-IMPORTANTE:
-Por ahora quiero construir solamente un prototipo visual navegable, con información ficticia y sin datos reales de pacientes. No crear fichas clínicas, diagnósticos, antecedentes ni notas privadas. Tampoco simular que existe sincronización real o autenticación funcional si todavía no están implementadas.
-
-La plataforma debe estar pensada para incorporar posteriormente cuentas individuales, permisos diferenciados y sincronización en tiempo real.
-
-Priorizar una experiencia visual atractiva, ordenada y funcional. Todo el contenido debe estar en español.
+Todo el contenido está en español.
 
 This project was built with [Lovable](https://lovable.dev).
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/1b202f57-d607-4955-abc3-d34965e5dac6).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Desarrollo
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm i --legacy-peer-deps
 npm run dev
+npm test
 ```
