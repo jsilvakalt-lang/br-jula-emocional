@@ -25,11 +25,12 @@ export function Globo() {
   const estado = useRef({ f: 0, p: 0 });
 
   const r = ritmos[ritmo] ?? ritmos[1]!;
-  const fases: Fase[] = [
+  const posibles: Fase[] = [
     { id: "inspira", texto: instrucciones.inspira, s: r.inspira },
     { id: "sostiene", texto: instrucciones.sostiene, s: r.sostiene },
     { id: "exhala", texto: instrucciones.exhala, s: r.exhala },
-  ].filter((f) => f.s > 0);
+  ];
+  const fases = posibles.filter((f) => f.s > 0);
 
   useEffect(() => {
     if (!jugando) return;
