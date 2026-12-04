@@ -7,6 +7,7 @@ import { Tarjetas } from "@/components/sala/Tarjetas";
 import { Ruleta } from "@/components/sala/Ruleta";
 import { Conocernos } from "@/components/sala/Conocernos";
 import { MapaCorporal } from "@/components/sala/MapaCorporal";
+import { SalaProvider } from "@/lib/sala-estado";
 import { Semaforo } from "@/components/sala/Semaforo";
 import { Memoria } from "@/components/sala/Memoria";
 import { salaTabs, type SalaTab } from "@/lib/actividades";
@@ -72,6 +73,7 @@ function Sala() {
           <button key={t.id} onClick={() => navigate({ search: (prev) => ({ ...prev, actividad: t.id }), replace: true })} className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm transition ${tab === t.id ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}><t.icon className="h-4 w-4" />{t.label}</button>
         ))}
       </div>
+      <SalaProvider>
       <div className="mt-6">
         {tab === "pizarra" && <Pizarra rol={rol} />}
         {tab === "tarjetas" && <Tarjetas rol={rol} edad={edad} />}
@@ -81,6 +83,7 @@ function Sala() {
         {tab === "conocernos" && <Conocernos edad={edad} />}
         {tab === "memoria" && <Memoria edad={edad} />}
       </div>
+      </SalaProvider>
       <div className="mt-6"><PrototypeNotice text="Vista de demostración en un solo dispositivo: aún no hay conexión en tiempo real entre psicóloga y paciente." /></div>
     </main>
   );
