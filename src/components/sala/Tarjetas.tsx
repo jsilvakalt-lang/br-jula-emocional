@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card, btnGhost } from "@/components/app/ui";
 import { EmotionFace } from "@/components/app/EmotionFace";
+import { EmotionScene } from "@/components/app/EmotionScene";
 import { emociones, preguntasExplorar, type Edad, type Emocion } from "@/lib/emociones";
 
 export function Tarjetas({ rol, edad }: { rol: string; edad: Edad }) {
@@ -22,9 +23,15 @@ export function Tarjetas({ rol, edad }: { rol: string; edad: Edad }) {
           </div>
           <div className="space-y-6 p-6 sm:p-8">
             <section>
-              <h3 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">¿Qué significa?</h3>
-              <p className="mt-2 text-lg leading-relaxed">{sel.definicion}</p>
-              <p className="mt-2 text-xs text-muted-foreground">Es una idea orientativa: cada persona puede sentirla de una manera distinta.</p>
+              <h3 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">{sobrio ? "¿Qué significa?" : "Te cuento quién soy"}</h3>
+              {sobrio ? (
+                <p className="mt-2 text-lg leading-relaxed">{sel.definicion}</p>
+              ) : (
+                <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row">
+                  <span className="shrink-0 rounded-2xl border border-border bg-card p-2"><EmotionScene id={sel.id} className="h-28 w-36" /></span>
+                  <p className="rounded-2xl bg-muted p-4 font-display text-lg leading-relaxed">{sel.mensajeNinos}</p>
+                </div>
+              )}
             </section>
             <section>
               <h3 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">Preguntas para explorar · {q + 1}/{preguntas.length}</h3>

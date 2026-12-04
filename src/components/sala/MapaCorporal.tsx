@@ -1,132 +1,181 @@
 import { useId, useRef, useState } from "react";
-import { Eraser, Minus, Paintbrush, Plus, RotateCcw, Undo2 } from "lucide-react";
-import { Card, btnGhost } from "@/components/app/ui";
-import { EmotionFace } from "@/components/app/EmotionFace";
+import { Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { Card, btn, btnGhost } from "@/components/app/ui";
 import { emociones, nivelIntensidad, type Edad, type EmocionId } from "@/lib/emociones";
+import { colorPorZona, colores, faltantes, nombreZona, sensaciones, sensacionesLista, textoZonas, zonas, type ColorId, type Registro } from "@/lib/mapaCorporal";
 
-type Marca = { emocion: EmocionId; tinta: string; grosor: number; pts: [number, number][] };
-const tintas = ["--ink-3", "--ink-4", "--ink-5", "--ink-6", "--ink-8", "--ink-9", "--ink-10", "--ink-11", "--ink-2", "--ink-1"];
 const preguntas: Record<Edad, string[]> = {
   ninos: ["¿Dónde sientes esta emoción?", "¿Cómo se siente en esa parte del cuerpo?", "¿Qué tan grande es?", "¿Qué necesitas ahora?"],
   adolescentes: ["¿Dónde sientes esta emoción?", "¿Cómo se siente en esa parte del cuerpo?", "¿Qué tan intensa es?", "¿Qué crees que necesitas en este momento?"],
 };
 const etiquetaNivel = { baja: "Intensidad baja", moderada: "Intensidad moderada", alta: "Intensidad alta" };
 const colorNivel = { baja: "var(--semaforo-verde)", moderada: "var(--semaforo-amarillo)", alta: "var(--semaforo-rojo)" };
-
-function Cuerpo() {
-  return <>
-    <circle cx="100" cy="44" r="30" />
-    <rect x="88" y="66" width="24" height="22" rx="8" />
-    <rect x="58" y="84" width="84" height="132" rx="30" />
-    <rect x="30" y="92" width="26" height="128" rx="13" transform="rotate(9 43 92)" />
-    <rect x="144" y="92" width="26" height="128" rx="13" transform="rotate(-9 157 92)" />
-    <rect x="63" y="190" width="34" height="182" rx="17" />
-    <rect x="103" y="190" width="34" height="182" rx="17" />
-    <ellipse cx="76" cy="374" rx="22" ry="10" />
-    <ellipse cx="124" cy="374" rx="22" ry="10" />
-  </>;
-}
+const tintaDe = (id: ColorId) => colores.find((c) => c.id === id)!.tinta;
+const nombreEmocion = (id: EmocionId) => emociones.find((e) => e.id === id)!.nombre;
+const chip = (activo: boolean) => `rounded-full px-3 py-1.5 text-sm transition ${activo ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-secondary"}`;
 
 export function MapaCorporal({ edad }: { edad: Edad }) {
   const clip = useId();
-  const svg = useRef<SVGSVGElement>(null);
-  const [emocion, setEmocion] = useState<EmocionId>("ansiedad");
-  const [tinta, setTinta] = useState(emociones.find((e) => e.id === "ansiedad")!.tinta);
-  const [grosor, setGrosor] = useState(14);
-  const [modo, setModo] = useState<"pintar" | "borrar">("pintar");
-  const [marcas, setMarcas] = useState<Marca[]>([]);
+  const contador = useRef(0);
+  const [emocion, setEmocion] = useState<EmocionId | null>(null);
+  const [color, setColor] = useState<ColorId | null>(null);
+  const [sens, setSens] = useState<string | null>(null);
+  const [otra, setOtra] = useState(false);
+  const [otraTxt, setOtraTxt] = useState("");
+  const [zs, setZs] = useState<string[]>([]);
   const [intensidad, setIntensidad] = useState(5);
-  const actual = useRef<Marca | null>(null);
-  const [, refrescar] = useState(0);
+  const [registros, setRegistros] = useState<Registro[]>([]);
+  const [editando, setEditando] = useState<string | null>(null);
 
-  const punto = (e: React.PointerEvent): [number, number] => {
-    const s = svg.current!; const p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
-    const r = p.matrixTransform(s.getScreenCTM()!.inverse()); return [r.x, r.y];
-  };
-  const borrarEn = ([x, y]: [number, number]) => setMarcas((ms) => ms.filter((m) => !m.pts.some(([a, b]) => Math.hypot(a - x, b - y) < m.grosor / 2 + 8)));
-  const down = (e: React.PointerEvent) => {
-    svg.current!.setPointerCapture(e.pointerId); const p = punto(e);
-    if (modo === "borrar") { borrarEn(p); actual.current = { emocion, tinta, grosor: 0, pts: [] }; return; }
-    actual.current = { emocion, tinta, grosor, pts: [p] }; refrescar((n) => n + 1);
-  };
-  const move = (e: React.PointerEvent) => {
-    const m = actual.current; if (!m) return; const p = punto(e);
-    if (modo === "borrar") return borrarEn(p);
-    const u = m.pts[m.pts.length - 1]!; if (Math.hypot(u[0] - p[0], u[1] - p[1]) > 2) { m.pts.push(p); refrescar((n) => n + 1); }
-  };
-  const up = () => { const m = actual.current; actual.current = null; if (m && m.pts.length) setMarcas((ms) => [...ms, m]); };
-  const elegirEmocion = (id: EmocionId) => { setEmocion(id); setTinta(emociones.find((e) => e.id === id)!.tinta); setModo("pintar"); };
-  const reiniciar = () => { setMarcas([]); setIntensidad(5); setModo("pintar"); };
-
+  const sensacion = otra ? otraTxt.trim() : (sens ?? "");
+  const falta = faltantes({ emocion, color, sensacion, zonas: zs });
+  const pintadas = colorPorZona(registros);
   const nivel = nivelIntensidad(intensidad);
-  const usadas = emociones.filter((e) => marcas.some((m) => m.emocion === e.id));
-  const todas = actual.current && actual.current.pts.length ? [...marcas, actual.current] : marcas;
-  const emo = emociones.find((e) => e.id === emocion)!;
+
+  const limpiarFormulario = () => { setEmocion(null); setColor(null); setSens(null); setOtra(false); setOtraTxt(""); setZs([]); setIntensidad(5); setEditando(null); };
+  const alternarZona = (id: string) => setZs((z) => (z.includes(id) ? z.filter((x) => x !== id) : [...z, id]));
+  const guardar = () => {
+    if (falta.length || !emocion || !color) return;
+    const datos = { emocion, color, sensacion, zonas: zs, intensidad };
+    if (editando) setRegistros((rs) => rs.map((r) => (r.id === editando ? { ...r, ...datos } : r)));
+    else { contador.current += 1; setRegistros((rs) => [...rs, { id: `r${contador.current}`, ...datos }]); }
+    limpiarFormulario();
+  };
+  const editar = (r: Registro) => {
+    setEditando(r.id); setEmocion(r.emocion); setColor(r.color); setZs(r.zonas); setIntensidad(r.intensidad);
+    if (sensacionesLista.includes(r.sensacion)) { setSens(r.sensacion); setOtra(false); setOtraTxt(""); } else { setSens(null); setOtra(true); setOtraTxt(r.sensacion); }
+  };
+  const eliminar = (id: string) => { setRegistros((rs) => rs.filter((r) => r.id !== id)); if (editando === id) limpiarFormulario(); };
+
+  /** Apariencia de una zona: elegida ahora (borde verde y color de vista previa) o ya registrada (relleno con su color). */
+  const aspecto = (id: string) => {
+    const elegida = zs.includes(id);
+    const reg = pintadas[id];
+    return {
+      fill: elegida ? (color ? `var(${tintaDe(color)})` : "var(--sage-soft)") : reg ? `var(${tintaDe(reg)})` : "var(--card)",
+      fillOpacity: elegida ? 0.6 : reg ? 0.85 : 1,
+      stroke: elegida ? "var(--primary)" : "var(--muted-foreground)",
+      strokeOpacity: elegida ? 1 : 0.55,
+      strokeWidth: elegida ? 4 : 2.5,
+    };
+  };
+  type Aspecto = ReturnType<typeof aspecto>;
+  /** Cada zona lleva una base opaca debajo para que las zonas vecinas no se transparenten. */
+  const zona = (id: string, forma: (p: Aspecto | { fill: string; stroke: string }) => React.ReactNode) => (
+    <g key={id} role="button" tabIndex={0} aria-pressed={zs.includes(id)} aria-label={nombreZona(id)} className="cursor-pointer outline-none focus-visible:opacity-80"
+      onClick={() => alternarZona(id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternarZona(id); } }}>
+      <title>{nombreZona(id)}</title>
+      {forma({ fill: "var(--card)", stroke: "none" })}
+      {forma(aspecto(id))}
+    </g>
+  );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
+    <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
       <div className="space-y-4">
         <Card className="p-4">
           <p className="text-sm font-medium">1. Elige una emoción</p>
           <div className="mt-3 grid grid-cols-3 gap-2">
-            {emociones.map((e) => <button key={e.id} onClick={() => elegirEmocion(e.id)} className={`flex flex-col items-center rounded-xl p-2 text-[11px] transition ${emocion === e.id ? `${e.fondo} ring-2 ring-foreground/40` : "hover:bg-muted"}`}><EmotionFace id={e.id} sobrio={edad === "adolescentes"} className="h-9 w-9" />{e.nombre}</button>)}
+            {emociones.map((e) => (
+              <button key={e.id} aria-pressed={emocion === e.id} onClick={() => setEmocion(e.id)} className={`rounded-xl px-2 py-2.5 text-sm transition ${emocion === e.id ? "bg-sage-soft font-medium ring-2 ring-foreground/40" : "bg-muted hover:bg-secondary"}`}>{e.nombre}</button>
+            ))}
           </div>
         </Card>
         <Card className="p-4">
-          <p className="text-sm font-medium">2. Elige un color y marca en la figura</p>
+          <p className="text-sm font-medium">2. Elige un color</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {tintas.map((c) => <button key={c} aria-label="Color" onClick={() => { setTinta(c); setModo("pintar"); }} className={`h-8 w-8 rounded-full border-2 transition ${tinta === c && modo === "pintar" ? "scale-110 border-foreground" : "border-border"}`} style={{ background: `var(${c})` }} />)}
+            {colores.map((c) => (
+              <button key={c.id} aria-label={c.nombre} title={c.nombre} aria-pressed={color === c.id} onClick={() => setColor(c.id)} className={`h-9 w-9 rounded-full border-2 transition ${color === c.id ? "scale-110 border-foreground" : "border-border"}`} style={{ background: `var(${c.tinta})` }} />
+            ))}
           </div>
-          <label className="mt-4 flex items-center gap-2 text-xs">Tamaño<input type="range" min={6} max={30} value={grosor} onChange={(e) => setGrosor(+e.target.value)} className="flex-1 accent-primary" /></label>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button onClick={() => setModo("pintar")} className={`${btnGhost} px-3 ${modo === "pintar" ? "bg-sage-soft" : ""}`}><Paintbrush className="h-4 w-4" />Marcar</button>
-            <button onClick={() => setModo("borrar")} className={`${btnGhost} px-3 ${modo === "borrar" ? "bg-sage-soft" : ""}`}><Eraser className="h-4 w-4" />Borrar</button>
-            <button aria-label="Deshacer última marca" disabled={!marcas.length} onClick={() => setMarcas(marcas.slice(0, -1))} className={`${btnGhost} px-3 disabled:opacity-40`}><Undo2 className="h-4 w-4" /></button>
+          <p className="mt-3 text-xs text-muted-foreground">{color ? `Color: ${colores.find((c) => c.id === color)!.nombre}` : "Todavía no eliges un color."}</p>
+        </Card>
+        <Card className="p-4">
+          <p className="text-sm font-medium">3. ¿Cómo se siente?</p>
+          <div className="mt-3 space-y-3">
+            {sensaciones.map((g) => (
+              <div key={g.grupo}>
+                <p className="mb-1.5 text-xs uppercase tracking-wide text-muted-foreground">{g.grupo}</p>
+                <div className="flex flex-wrap gap-2">
+                  {g.items.map((s) => <button key={s} aria-pressed={!otra && sens === s} onClick={() => { setSens(s); setOtra(false); }} className={chip(!otra && sens === s)}>{s}</button>)}
+                </div>
+              </div>
+            ))}
+            <div>
+              <button aria-pressed={otra} onClick={() => { setOtra(true); setSens(null); }} className={chip(otra)}>Otra…</button>
+              {otra && <input autoFocus value={otraTxt} onChange={(e) => setOtraTxt(e.target.value)} placeholder="Escribe cómo se siente" maxLength={40} className="mt-2 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm" />}
+            </div>
           </div>
         </Card>
       </div>
 
       <div className="grid gap-6 md:grid-cols-[1fr_auto]">
         <Card className="flex flex-col items-center p-4">
-          <p className="mb-2 text-sm text-muted-foreground">{modo === "borrar" ? "Toca una marca para borrarla" : <>Marcando <b className="font-medium text-foreground">{emo.nombre}</b></>}</p>
-          <svg ref={svg} viewBox="0 0 200 390" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-            className={`h-[440px] w-full max-w-[260px] touch-none select-none sm:h-[520px] ${modo === "borrar" ? "cursor-pointer" : "cursor-crosshair"}`} role="img" aria-label="Figura humana para marcar emociones">
-            <defs><clipPath id={clip}><Cuerpo /></clipPath></defs>
-            <g fill="var(--border)" stroke="var(--muted-foreground)" strokeOpacity="0.5" strokeWidth="5"><Cuerpo /></g>
-            <g fill="var(--card)"><Cuerpo /></g>
-            <g clipPath={`url(#${clip})`} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.8">
-              {todas.map((m, i) => m.pts.length === 1
-                ? <circle key={i} cx={m.pts[0]![0]} cy={m.pts[0]![1]} r={m.grosor / 2} fill={`var(${m.tinta})`} />
-                : <polyline key={i} points={m.pts.map((p) => p.join(",")).join(" ")} stroke={`var(${m.tinta})`} strokeWidth={m.grosor} />)}
-            </g>
+          <p className="mb-2 text-sm font-medium">4. ¿Dónde lo sientes? <span className="font-normal text-muted-foreground">Toca las partes del cuerpo.</span></p>
+          <svg viewBox="0 0 200 390" className="h-[440px] w-full max-w-[260px] select-none sm:h-[520px]" role="group" aria-label="Figura humana para marcar dónde se siente la emoción">
+            <defs><clipPath id={clip}><rect x="58" y="84" width="84" height="132" rx="30" /></clipPath></defs>
+            {zona("pie-izq", (p) => <ellipse cx="76" cy="374" rx="22" ry="10" {...p} />)}
+            {zona("pie-der", (p) => <ellipse cx="124" cy="374" rx="22" ry="10" {...p} />)}
+            {zona("pierna-izq", (p) => <rect x="63" y="190" width="34" height="182" rx="17" {...p} />)}
+            {zona("pierna-der", (p) => <rect x="103" y="190" width="34" height="182" rx="17" {...p} />)}
+            {zona("brazo-izq", (p) => <rect x="30" y="92" width="26" height="128" rx="13" transform="rotate(9 43 92)" {...p} />)}
+            {zona("brazo-der", (p) => <rect x="144" y="92" width="26" height="128" rx="13" transform="rotate(-9 157 92)" {...p} />)}
+            {zona("pecho", (p) => <rect x="58" y="84" width="84" height="66" clipPath={`url(#${clip})`} {...p} />)}
+            {zona("guata", (p) => <rect x="58" y="150" width="84" height="66" clipPath={`url(#${clip})`} {...p} />)}
+            <rect x="58" y="84" width="84" height="132" rx="30" fill="none" stroke="var(--muted-foreground)" strokeOpacity="0.55" strokeWidth="2.5" pointerEvents="none" />
+            <path d="M60 150H140" stroke="var(--muted-foreground)" strokeOpacity="0.35" strokeWidth="1.5" strokeDasharray="4 4" pointerEvents="none" />
+            {zona("cuello", (p) => <rect x="88" y="66" width="24" height="22" rx="8" {...p} />)}
+            {zona("cabeza", (p) => <circle cx="100" cy="44" r="30" {...p} />)}
           </svg>
-          {usadas.length > 0 && (
-            <div className="mt-3 flex flex-wrap justify-center gap-2">
-              {usadas.map((e) => <span key={e.id} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs">{[...new Set(marcas.filter((m) => m.emocion === e.id).map((m) => m.tinta))].map((t) => <span key={t} className="h-3 w-3 rounded-full" style={{ background: `var(${t})` }} />)}{e.nombre}</span>)}
-            </div>
-          )}
+          <p className="mt-2 min-h-5 text-center text-sm">{zs.length ? <>Zonas: <b className="font-medium">{textoZonas(zs)}</b></> : <span className="text-muted-foreground">Aún no tocas ninguna parte.</span>}</p>
         </Card>
 
-        <Card className="flex flex-col items-center p-4 md:w-40">
-          <p className="text-sm font-medium">3. Intensidad</p>
-          <div className="mt-3 flex items-center gap-3 md:flex-col">
-            <button aria-label="Subir intensidad" onClick={() => setIntensidad(Math.min(10, intensidad + 1))} className={`${btnGhost} px-2 py-2`}><Plus className="h-4 w-4" /></button>
-            <div className="flex flex-col-reverse items-center">
-              {Array.from({ length: 10 }, (_, i) => i + 1).map((v) => (
-                <button key={v} aria-label={`Intensidad ${v}`} onClick={() => setIntensidad(v)} className={`my-0.5 flex h-7 w-12 items-center justify-center rounded-lg text-xs transition ${v <= intensidad ? "font-medium text-foreground" : "bg-muted text-muted-foreground"}`} style={v <= intensidad ? { background: colorNivel[nivelIntensidad(v)] } : undefined}>{v}</button>
-              ))}
-              <div className="mt-1 h-12 w-12 rounded-full border-4 border-card shadow-soft" style={{ background: colorNivel[nivel] }} />
-            </div>
-            <button aria-label="Bajar intensidad" onClick={() => setIntensidad(Math.max(1, intensidad - 1))} className={`${btnGhost} px-2 py-2`}><Minus className="h-4 w-4" /></button>
+        <Card className="flex flex-col items-center p-4 md:w-44">
+          <p className="text-sm font-medium">5. Intensidad</p>
+          <div className="mt-3 grid grid-cols-5 gap-1.5 md:grid-cols-2">
+            {Array.from({ length: 10 }, (_, i) => i + 1).map((v) => (
+              <button key={v} aria-label={`Intensidad ${v}`} aria-pressed={intensidad === v} onClick={() => setIntensidad(v)}
+                className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm transition ${intensidad === v ? "font-medium text-foreground ring-2 ring-foreground/50" : v < intensidad ? "text-foreground/80" : "bg-muted text-muted-foreground"}`}
+                style={v <= intensidad ? { background: colorNivel[nivelIntensidad(v)] } : undefined}>{v}</button>
+            ))}
           </div>
           <p className="mt-3 font-display text-3xl">{intensidad}</p>
           <p className="text-center text-xs text-muted-foreground">{etiquetaNivel[nivel]}</p>
         </Card>
 
         <Card className="md:col-span-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <button onClick={guardar} disabled={falta.length > 0} className={`${btn} disabled:opacity-50`}>{editando ? "Guardar cambios" : "Agregar al registro"}</button>
+            {editando && <button onClick={limpiarFormulario} className={btnGhost}>Cancelar edición</button>}
+            {falta.length > 0 && <p className="text-sm text-muted-foreground">Falta elegir: {falta.join(", ")}.</p>}
+          </div>
+        </Card>
+
+        <Card className="md:col-span-2">
+          <h3 className="text-lg">Registro</h3>
+          {registros.length === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">Aún no hay registros. Cada emoción que agregues aparecerá aquí.</p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {registros.map((r) => (
+                <li key={r.id} className={`flex items-start gap-3 rounded-xl p-3 ${editando === r.id ? "bg-sage-soft" : "bg-muted"}`}>
+                  <span className="mt-1 h-4 w-4 shrink-0 rounded-full" style={{ background: `var(${tintaDe(r.color)})` }} aria-hidden />
+                  <div className="flex-1 text-sm">
+                    <p><b className="font-medium">{nombreEmocion(r.emocion)}</b> · {colores.find((c) => c.id === r.color)!.nombre}</p>
+                    <p className="text-muted-foreground">{r.sensacion} · {textoZonas(r.zonas)} · Intensidad {r.intensidad}</p>
+                  </div>
+                  <button aria-label={`Editar ${nombreEmocion(r.emocion)}`} title="Editar" onClick={() => editar(r)} className={`${btnGhost} px-3 py-2`}><Pencil className="h-4 w-4" /></button>
+                  <button aria-label={`Eliminar ${nombreEmocion(r.emocion)}`} title="Eliminar" onClick={() => eliminar(r.id)} className={`${btnGhost} px-3 py-2`}><Trash2 className="h-4 w-4" /></button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        <Card className="md:col-span-2">
           <h3 className="text-lg">Preguntas de apoyo</h3>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">{preguntas[edad].map((p) => <li key={p} className="rounded-xl bg-muted px-3 py-2 text-sm">{p}</li>)}</ul>
-          <button onClick={reiniciar} className={`${btnGhost} mt-4`}><RotateCcw className="h-4 w-4" />Comenzar de nuevo</button>
+          <button onClick={() => { setRegistros([]); limpiarFormulario(); }} disabled={registros.length === 0 && !emocion && zs.length === 0} className={`${btnGhost} mt-4 disabled:opacity-40`}><RotateCcw className="h-4 w-4" />Comenzar de nuevo</button>
         </Card>
       </div>
     </div>
