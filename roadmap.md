@@ -9,7 +9,9 @@ Modelo: salas temporales con enlace, sin cuentas de pacientes, sin fichas clíni
 
 ## Pendiente
 - [ ] Centralizar el estado de las actividades (necesario para sincronizar).
-- [ ] Ajustar actividades existentes a la especificación (mapa corporal por zonas y sensaciones, colores de emoción elegidos por el paciente, bancos de preguntas separados por edad, mensajes de los personajes).
+- [x] Mapa corporal: emoción (solo palabra), color aparte, sensación (temperatura, textura, otras), zona, intensidad 1–10 y registro editable.
+- [x] Tarjetas de emociones con explicación en la voz del personaje y dibujo (niños); ruleta con caras centradas.
+- [ ] Ajustar actividades existentes a la especificación (colores de emoción elegidos por el paciente y compartidos entre actividades, bancos de preguntas separados por edad).
 - [ ] Actividades en preparación: termómetro, dale vida a tus emociones, mapa de emociones, rueda de emociones, mapa de lo que me pasa, diario emocional, mis fortalezas, cómo me hablo, caja de herramientas, respiración del globo, abrazo de mariposa, lugar seguro, escaneo corporal, mi mundo social, mi red de apoyo, poniéndome en tu lugar, el camino de los descubrimientos.
 - [ ] Salas temporales con enlace y clave de acceso para la psicóloga.
 - [ ] Sincronización real en tiempo real (con cursores por participante).
