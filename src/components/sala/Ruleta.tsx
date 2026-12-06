@@ -29,7 +29,7 @@ export function Ruleta({ rol, edad }: { rol: string; edad: Edad }) {
           {emociones.map((e, i) => {
             const a = ((i * paso + paso / 2) * Math.PI) / 180;
             // La posición se centra solo con el estilo en línea: antes también había clases -translate-*, que desplazaban cada cara dos veces.
-            return <div key={e.id} className="absolute h-12 w-12 rounded-full bg-card/80 p-0.5 shadow-soft sm:h-14 sm:w-14" style={{ left: `${50 + 34 * Math.sin(a)}%`, top: `${50 - 34 * Math.cos(a)}%`, transform: `translate(-50%,-50%) rotate(${i * paso + paso / 2}deg)` }}><EmotionFace id={e.id} sobrio={edad === "adolescentes"} className="h-full w-full" /></div>;
+            return <div key={e.id} className="absolute h-10 w-10 rounded-full bg-card/80 p-0.5 shadow-soft sm:h-12 sm:w-12" style={{ left: `${50 + 36 * Math.sin(a)}%`, top: `${50 - 36 * Math.cos(a)}%`, transform: `translate(-50%,-50%) rotate(${i * paso + paso / 2}deg)` }}><EmotionFace id={e.id} sobrio={edad === "adolescentes"} className="h-full w-full" /></div>;
           })}
           <div className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-card bg-primary" />
         </div>
