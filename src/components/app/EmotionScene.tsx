@@ -14,17 +14,23 @@ function Forma({ fill, children }: { fill: string; children: ReactNode }) {
   );
 }
 
-function Mariposa({ x, y, s }: { x: number; y: number; s: number }) {
+function Ala() {
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <g fill="var(--emo-ansiedad)" stroke={fg} strokeWidth={2.5 / s} strokeLinejoin="round">
-        <ellipse cx="-11" cy="-6" rx="11" ry="9" transform="rotate(-20 -11 -6)" />
-        <ellipse cx="11" cy="-6" rx="11" ry="9" transform="rotate(20 11 -6)" />
-        <ellipse cx="-8" cy="8" rx="8" ry="7" transform="rotate(20 -8 8)" />
-        <ellipse cx="8" cy="8" rx="8" ry="7" transform="rotate(-20 8 8)" />
-      </g>
-      <ellipse cx="0" cy="1" rx="2.6" ry="11" fill={fg} />
-      <path d="M0 -9q-3-8-7-9M0 -9q3-8 7-9" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" />
+    <g fill="var(--emo-nervios)" stroke={fg} strokeWidth="3" strokeLinejoin="round">
+      <path d="M60 46C50 14 18 12 18 36C18 50 42 54 60 48z" />
+      <path d="M60 50C48 54 26 56 30 70C34 82 54 78 60 56z" />
+      <circle cx="34" cy="33" r="6" fill={card} strokeWidth="2.5" />
+      <circle cx="42" cy="68" r="4" fill={card} strokeWidth="2.5" />
+    </g>
+  );
+}
+
+function Cono({ x, y, ancho, alto, color }: { x: number; y: number; ancho: number; alto: number; color: string }) {
+  return (
+    <g>
+      <path d={`M${x - ancho / 2} ${y}h${ancho}L${x} ${y + alto}z`} fill="var(--emo-sorpresa)" stroke={fg} strokeWidth="3" strokeLinejoin="round" />
+      <path d={`M${x - ancho / 4} ${y + 2}L${x + ancho / 8} ${y + alto * 0.55}`} stroke={fg} strokeWidth="2" opacity="0.4" fill="none" />
+      <circle cx={x} cy={y - 2} r={ancho * 0.46} fill={color} stroke={fg} strokeWidth="3" />
     </g>
   );
 }
@@ -49,17 +55,12 @@ function escena(id: EmocionId): ReactNode {
         <path d="M60 78V64M52 78l-2-10M68 78l2-10" stroke={fg} strokeWidth="2.5" strokeLinecap="round" opacity="0.5" />
       </>;
     case "calma":
-      return <>
-        <path d="M68 16A27 27 0 1 0 86 64A22 22 0 0 1 68 16z" fill="var(--emo-calma)" stroke={fg} strokeWidth="3" strokeLinejoin="round" />
-        <g stroke={fg} strokeWidth="2.5" strokeLinecap="round"><path d="M92 24v8M88 28h8" /><path d="M20 30v6M17 33h6" /><path d="M96 58v6M93 61h6" /></g>
-        <path d="M14 80q12-6 24 0t24 0 24 0 24 0" fill="none" stroke={fg} strokeWidth="2.5" strokeLinecap="round" opacity="0.5" />
-      </>;
+      return <path d="M68 12A32 32 0 1 0 90 66A26 26 0 0 1 68 12z" fill="var(--emo-calma)" stroke={fg} strokeWidth="3" strokeLinejoin="round" />;
     case "miedo":
       return <>
         <path d="M30 76q-2-30 14-40q16-8 32 0q16 10 14 40q-4-6-8 0t-8 0-8 0-8 0-8 0-8 0z" fill="var(--emo-miedo)" stroke={fg} strokeWidth="3" strokeLinejoin="round" />
         <circle cx="50" cy="52" r="7" fill={card} stroke={fg} strokeWidth="2.5" /><circle cx="70" cy="52" r="7" fill={card} stroke={fg} strokeWidth="2.5" />
         <circle cx="51" cy="53" r="3" fill={fg} /><circle cx="71" cy="53" r="3" fill={fg} />
-        <path d="M24 26l3 4M96 22l-3 5" stroke={fg} strokeWidth="2.5" strokeLinecap="round" />
       </>;
     case "sorpresa":
       return <>
@@ -67,25 +68,61 @@ function escena(id: EmocionId): ReactNode {
         <rect x="34" y="33" width="52" height="12" rx="3" fill="var(--emo-sorpresa)" stroke={fg} strokeWidth="3" />
         <rect x="56" y="33" width="8" height="43" fill="var(--emo-alegria)" stroke={fg} strokeWidth="2.5" />
         <g fill="var(--emo-alegria)" stroke={fg} strokeWidth="2.5"><ellipse cx="51" cy="27" rx="9" ry="6" transform="rotate(-20 51 27)" /><ellipse cx="69" cy="27" rx="9" ry="6" transform="rotate(20 69 27)" /></g>
-        <g fill={fg}><path d="M20 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" /><path d="M98 24l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" /><path d="M96 64l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" /></g>
       </>;
     case "verguenza":
       return <>
-        <path d="M34 72a26 26 0 0 1 52 0z" fill="var(--emo-verguenza)" stroke={fg} strokeWidth="3" strokeLinejoin="round" />
-        <path d="M60 46v26M47 54l5 18M73 54l-5 18" stroke={fg} strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.6" />
-        <circle cx="30" cy="66" r="9" fill="var(--emo-verguenza)" stroke={fg} strokeWidth="3" />
-        <circle cx="27" cy="64" r="1.6" fill={fg} /><circle cx="33" cy="64" r="1.6" fill={fg} />
-        <ellipse cx="24" cy="69" rx="3" ry="2" fill="var(--blush)" /><ellipse cx="36" cy="69" rx="3" ry="2" fill="var(--blush)" />
-        <path d="M10 76h100" stroke={fg} strokeWidth="2.5" strokeLinecap="round" opacity="0.4" />
+        <g fill="var(--emo-asco)" stroke={fg} strokeWidth="3" strokeLinejoin="round">
+          <path d="M96 64l12 4-12 5z" />
+          <rect x="78" y="62" width="14" height="20" rx="7" />
+          <rect x="50" y="62" width="14" height="20" rx="7" />
+          <rect x="30" y="50" width="26" height="18" rx="9" />
+          <circle cx="24" cy="54" r="12" />
+        </g>
+        <path d="M34 70C34 42 50 30 68 30C88 30 100 46 100 70z" fill="var(--emo-calma)" stroke={fg} strokeWidth="3" strokeLinejoin="round" />
+        <g fill="none" stroke={fg} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"><path d="M67 40l10 6v11l-10 6-10-6V46z" /><path d="M57 46l-9-4M77 46l11-4M67 63v7" /></g>
+        <ellipse cx="17" cy="59" rx="4" ry="3" fill="var(--emo-verguenza)" /><ellipse cx="31" cy="59" rx="4" ry="3" fill="var(--emo-verguenza)" />
+        <circle cx="19" cy="52" r="1.8" fill={fg} /><circle cx="29" cy="52" r="1.8" fill={fg} />
+        <path d="M20 63q4-3 8 0" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" />
       </>;
     case "frustracion":
       return <>
-        <circle cx="56" cy="44" r="24" fill="var(--emo-frustracion)" stroke={fg} strokeWidth="3" />
-        <g fill="none" stroke={fg} strokeWidth="2.5" strokeLinecap="round"><path d="M36 36q20-16 40 0" /><path d="M33 46q22-14 46 2" /><path d="M38 58q18-12 36 0" /><path d="M48 24q-6 22 6 40" /><path d="M64 22q8 20-2 42" /></g>
-        <path d="M78 60q16 6 6 16q-10 6-26 0" fill="none" stroke={fg} strokeWidth="3" strokeLinecap="round" />
+        <path d="M30 44L38 26L56 20L72 24L90 34L92 54L82 70L62 76L44 70L32 60z" fill={card} stroke={fg} strokeWidth="3" strokeLinejoin="round" />
+        <g fill="var(--emo-frustracion)" opacity="0.55"><path d="M38 26L56 20L54 42L40 28z" /><path d="M72 24L90 34L80 52L64 44z" /><path d="M44 70L58 56L76 62L62 76z" /><path d="M32 60L32 52L50 48L48 58z" /></g>
+        <g fill="none" stroke={fg} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" opacity="0.8"><path d="M40 28L54 42L48 58" /><path d="M72 26L64 44L80 52" /><path d="M54 70L58 56L76 62" /><path d="M32 52L50 48" /><path d="M84 36L72 40" /></g>
       </>;
-    case "ansiedad":
-      return <><Mariposa x={46} y={50} s={1.25} /><Mariposa x={92} y={26} s={0.8} /><Mariposa x={92} y={68} s={0.6} /></>;
+    case "nervios":
+      return <>
+        <Ala />
+        <g transform="translate(120 0) scale(-1 1)"><Ala /></g>
+        <rect x="56" y="34" width="8" height="38" rx="4" fill={fg} />
+        <g fill="none" stroke={fg} strokeWidth="2.5" strokeLinecap="round"><path d="M58 35q-4-14-12-18" /><path d="M62 35q4-14 12-18" /></g>
+        <circle cx="46" cy="17" r="2.5" fill={fg} /><circle cx="74" cy="17" r="2.5" fill={fg} />
+      </>;
+    case "asco":
+      return <>
+        <path d="M60 30C48 20 26 28 28 50C30 68 46 80 60 74C74 80 90 68 92 50C94 28 72 20 60 30z" fill="var(--emo-asco)" stroke={fg} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M60 30q0-10 7-15" fill="none" stroke={fg} strokeWidth="3" strokeLinecap="round" />
+        <path d="M64 20q10-8 18 0q-8 8-18 0z" fill="var(--emo-calma)" stroke={fg} strokeWidth="2.5" strokeLinejoin="round" />
+        <circle cx="42" cy="46" r="3" fill={fg} opacity="0.2" /><circle cx="46" cy="62" r="2.2" fill={fg} opacity="0.2" />
+        <ellipse cx="78" cy="56" rx="6" ry="4.5" fill={fg} />
+        <path d="M78 54q10-4 8-18" fill="none" stroke={fg} strokeWidth="10" strokeLinecap="round" />
+        <path d="M78 54q10-4 8-18" fill="none" stroke="var(--emo-frustracion)" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="84" cy="32" r="1.6" fill={fg} /><circle cx="89" cy="33" r="1.6" fill={fg} />
+      </>;
+    case "envidia":
+      return <>
+        <Cono x={82} y={56} ancho={26} alto={30} color="var(--emo-verguenza)" />
+        <circle cx="82" cy="33" r="11" fill="var(--emo-alegria)" stroke={fg} strokeWidth="3" />
+        <circle cx="82" cy="19" r="9" fill="var(--emo-calma)" stroke={fg} strokeWidth="3" />
+        <Cono x={38} y={60} ancho={20} alto={26} color="var(--emo-orgullo)" />
+      </>;
+    case "orgullo":
+      return <>
+        <g fill="none" stroke={fg} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M44 24h-8q-6 0-6 8q0 10 14 12" /><path d="M76 24h8q6 0 6 8q0 10-14 12" /></g>
+        <path d="M44 16h32v20q0 20-16 22q-16-2-16-22z" fill="var(--emo-alegria)" stroke={fg} strokeWidth="3" strokeLinejoin="round" />
+        <rect x="56" y="58" width="8" height="10" fill="var(--emo-alegria)" stroke={fg} strokeWidth="3" />
+        <rect x="42" y="68" width="36" height="9" rx="3" fill="var(--emo-orgullo)" stroke={fg} strokeWidth="3" strokeLinejoin="round" />
+      </>;
   }
 }
 
