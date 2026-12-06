@@ -1,6 +1,6 @@
 import type { EmocionId } from "@/lib/emociones";
 
-/** Colores para marcar una emoción en el cuerpo. No están ligados a ninguna emoción: cada persona elige el suyo. */
+/** Colores para pintar. No están ligados a ninguna emoción: cada persona elige el suyo. */
 export const colores = [
   { id: "rojo", nombre: "Rojo", tinta: "--ink-3" },
   { id: "naranjo", nombre: "Naranjo", tinta: "--ink-4" },
@@ -14,8 +14,10 @@ export const colores = [
   { id: "negro", nombre: "Negro", tinta: "--ink-1" },
 ] as const;
 export type ColorId = (typeof colores)[number]["id"];
+export const tintaDe = (id: ColorId) => colores.find((c) => c.id === id)!.tinta;
+export const nombreColor = (id: ColorId) => colores.find((c) => c.id === id)!.nombre;
 
-/** Cómo se puede sentir una emoción en el cuerpo. Además existe "Otra", que se escribe libremente. */
+/** Cómo se puede sentir una emoción en el cuerpo (se pueden elegir todas las que se quiera). Además se pueden escribir otras. */
 export const sensaciones = [
   { grupo: "Temperatura", items: ["Frío", "Calor"] },
   { grupo: "Textura", items: ["Pinchudo", "Suave", "Duro", "Blando"] },
@@ -23,45 +25,29 @@ export const sensaciones = [
 ] as const;
 export const sensacionesLista: string[] = sensaciones.flatMap((g) => [...g.items]);
 
-/** Zonas del cuerpo. Izquierda y derecha se refieren a la figura tal como se ve en pantalla. */
-export const zonas = [
-  { id: "cabeza", nombre: "Cabeza" },
-  { id: "cuello", nombre: "Cuello" },
-  { id: "pecho", nombre: "Pecho" },
-  { id: "guata", nombre: "Guata" },
-  { id: "brazo-izq", nombre: "Brazo izquierdo" },
-  { id: "brazo-der", nombre: "Brazo derecho" },
-  { id: "pierna-izq", nombre: "Pierna izquierda" },
-  { id: "pierna-der", nombre: "Pierna derecha" },
-  { id: "pie-izq", nombre: "Pie izquierdo" },
-  { id: "pie-der", nombre: "Pie derecho" },
-] as const;
+/** Un trazo pintado sobre la figura. */
+export type Marca = { color: ColorId; grosor: number; pts: [number, number][] };
 
+/** Un registro: una emoción con sus sensaciones, su intensidad y lo que se pintó en el cuerpo. */
 export type Registro = {
   id: string;
   emocion: EmocionId;
-  color: ColorId;
-  sensacion: string;
-  zonas: string[];
+  sensaciones: string[];
   intensidad: number;
+  marcas: Marca[];
 };
 
-export const nombreZona = (id: string) => zonas.find((z) => z.id === id)?.nombre ?? id;
-export const textoZonas = (ids: string[]) => zonas.filter((z) => ids.includes(z.id)).map((z) => z.nombre).join(", ");
-
 /** Qué le falta a un registro para poder agregarse (lista vacía = completo). */
-export function faltantes(r: { emocion: EmocionId | null; color: ColorId | null; sensacion: string; zonas: string[] }): string[] {
+export function faltantes(r: { emocion: EmocionId | null; sensaciones: string[]; marcas: Marca[] }): string[] {
   const f: string[] = [];
   if (!r.emocion) f.push("una emoción");
-  if (!r.color) f.push("un color");
-  if (!r.sensacion.trim()) f.push("cómo se siente");
-  if (r.zonas.length === 0) f.push("dónde (toca el cuerpo)");
+  if (r.sensaciones.length === 0) f.push("cómo se siente");
+  if (r.marcas.length === 0) f.push("pintar en la figura");
   return f;
 }
 
-/** Color con el que se pinta cada zona: el del registro más reciente que la incluye. */
-export function colorPorZona(registros: Registro[]): Record<string, ColorId> {
-  const out: Record<string, ColorId> = {};
-  for (const r of registros) for (const z of r.zonas) out[z] = r.color;
-  return out;
-}
+/** Colores usados en un conjunto de trazos, sin repetir y en orden. */
+export const coloresUsados = (marcas: Marca[]): ColorId[] => [...new Set(marcas.map((m) => m.color))];
+
+/** Agrega o quita una sensación de la lista. */
+export const alternarSensacion = (lista: string[], s: string): string[] => (lista.includes(s) ? lista.filter((x) => x !== s) : [...lista, s]);

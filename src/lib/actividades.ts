@@ -43,15 +43,15 @@ export const actividades: Actividad[] = [
   { id: "como-me-hablo", nombre: "Cómo me hablo", area: "conocerme", tema: "Autoestima y autoconcepto", descripcion: "Explorar el diálogo interno y la forma de tratarse a uno mismo.", grupos: ambos, portada: ["tristeza"] },
 
   // Área 2 · Comprender lo que me pasa
-  { id: "tarjetas", sala: "tarjetas", nombre: "Tarjetas de emociones", area: "comprender", tema: "Emociones y reconocimiento emocional", descripcion: "Nueve emociones ilustradas con su significado y preguntas para explorar.", grupos: ambos, portada: ["alegria", "tristeza", "enojo"] },
+  { id: "tarjetas", sala: "tarjetas", nombre: "Tarjetas de emociones", area: "comprender", tema: "Emociones y reconocimiento emocional", descripcion: "Doce emociones ilustradas con su significado y preguntas para explorar.", grupos: ambos, portada: ["alegria", "tristeza", "enojo"] },
   { id: "ruleta", sala: "ruleta", nombre: "Ruleta de emociones", area: "comprender", tema: "Emociones y reconocimiento emocional", descripcion: "Gira la ruleta y conversa sobre la emoción que salga.", grupos: ambos, portada: ["sorpresa", "verguenza", "calma"] },
   { id: "memoria", sala: "memoria", nombre: "Memoria de emociones", area: "comprender", tema: "Emociones y reconocimiento emocional", descripcion: "Encuentra los pares y nombra cada emoción.", grupos: ["ninos"], portada: ["calma", "miedo"] },
-  { id: "mapa", sala: "mapa", nombre: "Mapa corporal de emociones", area: "comprender", tema: "Pensamientos y sensaciones corporales", descripcion: "Marca en la figura dónde sientes una emoción y qué tan intensa es.", grupos: ambos, portada: ["ansiedad", "frustracion"] },
+  { id: "mapa", sala: "mapa", nombre: "Mapa corporal de emociones", area: "comprender", tema: "Pensamientos y sensaciones corporales", descripcion: "Marca en la figura dónde sientes una emoción y qué tan intensa es.", grupos: ambos, portada: ["nervios", "frustracion"] },
   { id: "termometro", nombre: "Termómetro emocional", area: "comprender", tema: "Emociones y reconocimiento emocional", descripcion: "Escala visual para explorar la intensidad de lo que se siente y lo que se necesita.", grupos: ambos, portada: ["enojo", "calma"] },
   { id: "dale-vida", nombre: "Dale vida a tus emociones", area: "comprender", tema: "Emociones y reconocimiento emocional", descripcion: "Crear personajes que representen las propias emociones.", grupos: ["ninos"], portada: ["alegria", "miedo"] },
   { id: "mapa-emociones", nombre: "Mapa de emociones", area: "comprender", tema: "Emociones y reconocimiento emocional", descripcion: "Gráfico de dos dimensiones (agradable o desagradable, activación alta o baja) para ubicar emociones y matices.", grupos: ["adolescentes"], portada: ["sorpresa", "tristeza"] },
   { id: "rueda", nombre: "Rueda de emociones", area: "comprender", tema: "Emociones y reconocimiento emocional", descripcion: "Modelo de ocho emociones básicas y sus combinaciones para explorar.", grupos: ["adolescentes"], portada: ["alegria", "miedo", "enojo"] },
-  { id: "lo-que-me-pasa", nombre: "Mapa de lo que me pasa", area: "comprender", tema: "Situaciones, pensamientos, emociones y conductas", descripcion: "Explorar una situación: qué pasó, qué pensé, qué sentí, qué hice y qué necesitaba.", grupos: ["adolescentes"], portada: ["frustracion", "ansiedad"] },
+  { id: "lo-que-me-pasa", nombre: "Mapa de lo que me pasa", area: "comprender", tema: "Situaciones, pensamientos, emociones y conductas", descripcion: "Explorar una situación: qué pasó, qué pensé, qué sentí, qué hice y qué necesitaba.", grupos: ["adolescentes"], portada: ["frustracion", "nervios"] },
   { id: "diario", nombre: "Diario emocional", area: "comprender", tema: "Situaciones, pensamientos, emociones y conductas", descripcion: "Registrar una experiencia emocional con texto o dibujo.", grupos: ambos, portada: ["calma", "tristeza"] },
 
   // Área 3 · Regularme y afrontar
@@ -60,7 +60,7 @@ export const actividades: Actividad[] = [
   { id: "globo", nombre: "Respiración del globo", area: "regularme", tema: "Respiración y relajación", descripcion: "Respiración guiada con un globo que crece y se achica.", grupos: ambos, portada: ["calma"] },
   { id: "mariposa", nombre: "Abrazo de mariposa", area: "regularme", tema: "Respiración y relajación", descripcion: "Ejercicio guiado paso a paso para calmarse.", grupos: ambos, portada: ["calma", "alegria"] },
   { id: "lugar-seguro", nombre: "Lugar seguro", area: "regularme", tema: "Regulación emocional", descripcion: "Visualización guiada de un lugar donde sentirse tranquilo.", grupos: ambos, portada: ["calma"] },
-  { id: "escaneo", nombre: "Escaneo corporal", area: "regularme", tema: "Respiración y relajación", descripcion: "Guía breve para prestar atención a las distintas partes del cuerpo.", grupos: ambos, portada: ["calma", "ansiedad"] },
+  { id: "escaneo", nombre: "Escaneo corporal", area: "regularme", tema: "Respiración y relajación", descripcion: "Guía breve para prestar atención a las distintas partes del cuerpo.", grupos: ambos, portada: ["calma", "nervios"] },
 
   // Área 4 · Conectar con otros
   { id: "mundo-social", nombre: "Mi mundo social", area: "conectar", tema: "Amistades y relaciones sociales", descripcion: "Construir libremente un pequeño mundo con personas, lugares y objetos.", grupos: ambos, portada: ["alegria", "sorpresa"] },
