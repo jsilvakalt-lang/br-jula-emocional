@@ -1,19 +1,43 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { EmotionFace } from "@/components/app/EmotionFace";
+import { EmotionScene } from "@/components/app/EmotionScene";
+import { Diario } from "@/components/sala/Diario";
+import { LoQuePasa } from "@/components/sala/LoQuePasa";
 import { MapaCorporal } from "@/components/sala/MapaCorporal";
+import { Memoria } from "@/components/sala/Memoria";
 import { Ruleta } from "@/components/sala/Ruleta";
 import { Tarjetas } from "@/components/sala/Tarjetas";
-import { colorPorZona, faltantes, type Registro } from "@/lib/mapaCorporal";
+import { Termometro } from "@/components/sala/Termometro";
+import { emociones } from "@/lib/emociones";
+import { alternarSensacion, coloresUsados, faltantes, type Marca } from "@/lib/mapaCorporal";
 
+// jsdom no trae eventos de puntero ni geometría SVG: se simulan para poder "pintar" en las pruebas.
+beforeAll(() => {
+  (window as unknown as { PointerEvent: unknown }).PointerEvent = class extends MouseEvent {
+    pointerId: number;
+    constructor(type: string, init: PointerEventInit = {}) { super(type, init); this.pointerId = init.pointerId ?? 1; }
+  };
+  Element.prototype.setPointerCapture = () => {};
+  (SVGSVGElement.prototype as unknown as { createSVGPoint: () => unknown }).createSVGPoint = () => ({ x: 0, y: 0, matrixTransform() { return { x: (this as { x: number }).x, y: (this as { y: number }).y }; } });
+  (SVGSVGElement.prototype as unknown as { getScreenCTM: () => unknown }).getScreenCTM = () => ({ inverse: () => ({}) });
+});
 afterEach(cleanup);
+
 const boton = (nombre: string) => screen.getByRole("button", { name: nombre });
 const agregar = () => boton("Agregar al registro");
-
-function llenar(emocion: string, color: string, sensacion: string, zona: string, intensidad: number) {
+const figura = () => screen.getByRole("img", { name: /Figura humana/ });
+const marcasEnFigura = () => figura().querySelectorAll("g[clip-path] > *").length;
+const pintar = (x = 100, y = 100) => {
+  fireEvent.pointerDown(figura(), { clientX: x, clientY: y, pointerId: 1 });
+  fireEvent.pointerMove(figura(), { clientX: x + 20, clientY: y + 20, pointerId: 1 });
+  fireEvent.pointerUp(figura(), { pointerId: 1 });
+};
+function registrar(emocion: string, color: string, sensaciones: string[], intensidad: number) {
   fireEvent.click(boton(emocion));
   fireEvent.click(boton(color));
-  fireEvent.click(boton(sensacion));
-  fireEvent.click(boton(zona));
+  for (const s of sensaciones) fireEvent.click(boton(s));
+  pintar();
   fireEvent.click(boton(`Intensidad ${intensidad}`));
   fireEvent.click(agregar());
 }
@@ -21,100 +45,205 @@ function llenar(emocion: string, color: string, sensacion: string, zona: string,
 describe("Mapa corporal", () => {
   it("las emociones son solo palabras y el color se elige aparte", () => {
     render(<MapaCorporal edad="ninos" />);
-    expect(screen.queryAllByRole("img")).toHaveLength(0);
+    for (const e of emociones) expect(boton(e.nombre).querySelector("svg")).toBeNull();
     fireEvent.click(boton("Miedo"));
     expect(screen.getByText("Todavía no eliges un color.")).toBeInTheDocument();
   });
 
-  it("no deja agregar hasta completar emoción, color, sensación y zona", () => {
+  it("se pueden elegir varias sensaciones, quitarlas y escribir otras", () => {
+    render(<MapaCorporal edad="ninos" />);
+    for (const s of ["Frío", "Pinchudo", "Peso"]) fireEvent.click(boton(s));
+    for (const s of ["Frío", "Pinchudo", "Peso"]) expect(boton(s)).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(boton("Peso"));
+    expect(boton("Peso")).toHaveAttribute("aria-pressed", "false");
+    expect(boton("Frío")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.change(screen.getByPlaceholderText("Escribe cómo se siente"), { target: { value: "Burbujeante" } });
+    fireEvent.click(boton("Agregar"));
+    expect(boton("Quitar Burbujeante")).toBeInTheDocument();
+    fireEvent.click(boton("Quitar Burbujeante"));
+    expect(screen.queryByRole("button", { name: "Quitar Burbujeante" })).toBeNull();
+  });
+
+  it("no se puede pintar sin elegir un color", () => {
+    render(<MapaCorporal edad="ninos" />);
+    pintar();
+    expect(marcasEnFigura()).toBe(0);
+    expect(screen.getByText("Elige un color para poder pintar.")).toBeInTheDocument();
+  });
+
+  it("no deja agregar hasta tener emoción, sensación y pintura", () => {
     render(<MapaCorporal edad="ninos" />);
     expect(agregar()).toBeDisabled();
-    expect(screen.getByText(/Falta elegir: una emoción, un color, cómo se siente, dónde/)).toBeInTheDocument();
+    expect(screen.getByText("Falta: una emoción, cómo se siente, pintar en la figura.")).toBeInTheDocument();
     fireEvent.click(boton("Miedo")); fireEvent.click(boton("Naranjo")); fireEvent.click(boton("Frío"));
     expect(agregar()).toBeDisabled();
-    fireEvent.click(boton("Brazo izquierdo"));
+    pintar();
+    expect(marcasEnFigura()).toBe(1);
     expect(agregar()).toBeEnabled();
   });
 
-  it("agrega un registro con emoción, color, sensación, zona e intensidad, y limpia el formulario", () => {
+  it("al agregar un registro, muestra emoción, color, sensaciones e intensidad (sin lugar del cuerpo) y reinicia todo", () => {
     render(<MapaCorporal edad="ninos" />);
-    llenar("Miedo", "Naranjo", "Frío", "Brazo izquierdo", 7);
+    registrar("Miedo", "Naranjo", ["Frío", "Pinchudo"], 7);
     const fila = screen.getByText("Miedo", { selector: "b" }).closest("li")!;
     expect(within(fila).getByText(/Naranjo/)).toBeInTheDocument();
-    expect(screen.getByText("Frío · Brazo izquierdo · Intensidad 7")).toBeInTheDocument();
+    expect(within(fila).getByText("Frío, Pinchudo · Intensidad 7")).toBeInTheDocument();
+    expect(fila.textContent).not.toMatch(/Brazo|Pierna|Cabeza|Pecho|Guata|Pie\b/);
+    // la miniatura conserva lo pintado
+    expect(within(fila).getByRole("img", { name: "Lo que se pintó en la figura" }).querySelector("polyline")).not.toBeNull();
+    // todo queda en blanco para el siguiente registro
+    expect(marcasEnFigura()).toBe(0);
+    expect(boton("Miedo")).toHaveAttribute("aria-pressed", "false");
+    expect(boton("Naranjo")).toHaveAttribute("aria-pressed", "false");
+    expect(boton("Frío")).toHaveAttribute("aria-pressed", "false");
+    expect(boton("Pinchudo")).toHaveAttribute("aria-pressed", "false");
+    expect(boton("Intensidad 5")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Todavía no eliges un color.")).toBeInTheDocument();
     expect(agregar()).toBeDisabled();
-    // la zona queda pintada con el color elegido
-    expect([...boton("Brazo izquierdo").querySelectorAll("rect")].at(-1)!.getAttribute("fill")).toBe("var(--ink-4)");
   });
 
-  it("permite varios registros, varias zonas y una sensación escrita libremente", () => {
+  it("permite varios registros, cada uno con su propia pintura", () => {
     render(<MapaCorporal edad="adolescentes" />);
-    llenar("Miedo", "Naranjo", "Frío", "Brazo izquierdo", 7);
-    fireEvent.click(boton("Tristeza")); fireEvent.click(boton("Azul"));
-    fireEvent.click(boton("Otra…"));
-    fireEvent.change(screen.getByPlaceholderText("Escribe cómo se siente"), { target: { value: "Burbujeante" } });
-    fireEvent.click(boton("Pecho")); fireEvent.click(boton("Guata"));
-    fireEvent.click(agregar());
-    expect(screen.getByText("Burbujeante · Pecho, Guata · Intensidad 5")).toBeInTheDocument();
-    expect(screen.getByText("Frío · Brazo izquierdo · Intensidad 7")).toBeInTheDocument();
+    registrar("Miedo", "Naranjo", ["Frío"], 7);
+    registrar("Tristeza", "Azul", ["Peso", "Presión", "Vacío"], 4);
+    expect(screen.getAllByRole("img", { name: "Lo que se pintó en la figura" })).toHaveLength(2);
+    expect(screen.getByText("Peso, Presión, Vacío · Intensidad 4")).toBeInTheDocument();
+    expect(screen.getByText("Frío · Intensidad 7")).toBeInTheDocument();
   });
 
-  it("edita un registro y lo actualiza sin duplicarlo", () => {
+  it("edita un registro: recupera su pintura y lo actualiza sin duplicarlo", () => {
     render(<MapaCorporal edad="ninos" />);
-    llenar("Miedo", "Naranjo", "Frío", "Brazo izquierdo", 7);
+    registrar("Miedo", "Naranjo", ["Frío"], 7);
     fireEvent.click(boton("Editar Miedo"));
-    expect(boton("Guardar cambios")).toBeEnabled();
-    fireEvent.click(boton("Intensidad 3"));
+    expect(marcasEnFigura()).toBe(1);
+    expect(boton("Frío")).toHaveAttribute("aria-pressed", "true");
+    expect(boton("Intensidad 7")).toHaveAttribute("aria-pressed", "true");
+    pintar(60, 200);
     fireEvent.click(boton("Calor"));
+    fireEvent.click(boton("Intensidad 3"));
     fireEvent.click(boton("Guardar cambios"));
-    expect(screen.getByText("Calor · Brazo izquierdo · Intensidad 3")).toBeInTheDocument();
-    expect(screen.queryByText("Frío · Brazo izquierdo · Intensidad 7")).toBeNull();
+    expect(screen.getByText("Frío, Calor · Intensidad 3")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /^Editar / })).toHaveLength(1);
+    expect(marcasEnFigura()).toBe(0);
   });
 
-  it("elimina un registro y la zona deja de estar pintada", () => {
+  it("elimina un registro", () => {
     render(<MapaCorporal edad="ninos" />);
-    llenar("Miedo", "Naranjo", "Frío", "Brazo izquierdo", 7);
-    llenar("Alegría", "Amarillo", "Suave", "Cabeza", 4);
+    registrar("Miedo", "Naranjo", ["Frío"], 7);
+    registrar("Alegría", "Amarillo", ["Suave"], 4);
     fireEvent.click(boton("Eliminar Miedo"));
-    expect(screen.queryByText("Frío · Brazo izquierdo · Intensidad 7")).toBeNull();
-    expect(screen.getByText("Suave · Cabeza · Intensidad 4")).toBeInTheDocument();
-    expect([...boton("Brazo izquierdo").querySelectorAll("rect")].at(-1)!.getAttribute("fill")).toBe("var(--card)");
+    expect(screen.queryByText("Frío · Intensidad 7")).toBeNull();
+    expect(screen.getByText("Suave · Intensidad 4")).toBeInTheDocument();
+  });
+
+  it("deshacer y borrar quitan pinturas", () => {
+    render(<MapaCorporal edad="ninos" />);
+    fireEvent.click(boton("Rojo"));
+    pintar(100, 100); pintar(50, 250);
+    expect(marcasEnFigura()).toBe(2);
+    fireEvent.click(boton("Deshacer última pintura"));
+    expect(marcasEnFigura()).toBe(1);
+    fireEvent.click(boton("Borrar"));
+    fireEvent.pointerDown(figura(), { clientX: 100, clientY: 100, pointerId: 1 });
+    fireEvent.pointerUp(figura(), { pointerId: 1 });
+    expect(marcasEnFigura()).toBe(0);
   });
 
   it("la lógica de registros funciona", () => {
-    expect(faltantes({ emocion: null, color: null, sensacion: " ", zonas: [] })).toHaveLength(4);
-    expect(faltantes({ emocion: "miedo", color: "rojo", sensacion: "Frío", zonas: ["cabeza"] })).toEqual([]);
-    const r = (id: string, color: Registro["color"], zonas: string[]): Registro => ({ id, emocion: "miedo", color, sensacion: "x", zonas, intensidad: 5 });
-    expect(colorPorZona([r("1", "rojo", ["cabeza", "pecho"]), r("2", "azul", ["pecho"])])).toEqual({ cabeza: "rojo", pecho: "azul" });
+    const m: Marca = { color: "rojo", grosor: 10, pts: [[1, 1]] };
+    expect(faltantes({ emocion: null, sensaciones: [], marcas: [] })).toHaveLength(3);
+    expect(faltantes({ emocion: "miedo", sensaciones: ["Frío"], marcas: [m] })).toEqual([]);
+    expect(coloresUsados([m, { ...m, color: "azul" }, m])).toEqual(["rojo", "azul"]);
+    expect(alternarSensacion(["Frío"], "Calor")).toEqual(["Frío", "Calor"]);
+    expect(alternarSensacion(["Frío", "Calor"], "Frío")).toEqual(["Calor"]);
   });
 });
 
-describe("Ruleta", () => {
-  it("las caras se centran con un solo mecanismo (sin clases -translate que las desplacen doble)", () => {
-    const { container } = render(<Ruleta rol="Psicóloga" edad="ninos" />);
-    const caras = [...container.querySelectorAll<HTMLElement>("[style*='translate(-50%,-50%)']")];
-    expect(caras).toHaveLength(9);
-    for (const c of caras) expect(c.className).not.toMatch(/translate/);
+describe("Emociones en todas las actividades", () => {
+  const nuevas = ["Nervios", "Asco", "Envidia", "Orgullo"];
+
+  it("hay 12 emociones, sin Ansiedad", () => {
+    expect(emociones).toHaveLength(12);
+    expect(emociones.map((e) => e.nombre)).not.toContain("Ansiedad");
   });
-});
 
-describe("Tarjetas de emociones", () => {
-  const abrir = (nombre: string) => fireEvent.click(screen.getAllByRole("button").find((b) => b.textContent?.includes(nombre))!);
+  it("las caras no tienen 'pelo' y existen las 12", () => {
+    for (const e of emociones) {
+      for (const sobrio of [false, true]) {
+        const { container, unmount } = render(<EmotionFace id={e.id} sobrio={sobrio} />);
+        expect(container.querySelector("path[opacity='0.35']")).toBeNull();
+        expect(screen.getByRole("img", { name: e.nombre })).toBeInTheDocument();
+        unmount();
+      }
+    }
+  });
 
-  it("para niños explica con la voz del personaje y un dibujo, sin la frase 'idea orientativa'", () => {
+  it("la vergüenza tiene mejillas sonrojadas también en la versión de adolescentes", () => {
+    const { container } = render(<EmotionFace id="verguenza" sobrio />);
+    expect(container.querySelectorAll("ellipse")).toHaveLength(2);
+  });
+
+  it("los textos no usan diminutivos", () => {
+    for (const e of emociones) expect(`${e.definicion} ${e.mensajeNinos}`).not.toMatch(/\b\w{3,}it[oa]s?\b/i);
+  });
+
+  it("los dibujos de luna, fantasma y regalo no tienen estrellas, rayas ni brillos alrededor", () => {
+    const formas = (id: Parameters<typeof EmotionScene>[0]["id"]) => { const r = render(<EmotionScene id={id} />); const n = { path: r.container.querySelectorAll("path").length, line: r.container.querySelectorAll("line").length }; r.unmount(); return n; };
+    expect(formas("calma")).toEqual({ path: 1, line: 0 });
+    expect(formas("miedo")).toEqual({ path: 1, line: 0 });
+    expect(formas("sorpresa")).toEqual({ path: 0, line: 0 });
+  });
+
+  it("todas las emociones tienen dibujo", () => {
+    for (const e of emociones) { const { unmount } = render(<EmotionScene id={e.id} />); expect(screen.getByRole("img", { name: `Dibujo de ${e.nombre}` })).toBeInTheDocument(); unmount(); }
+  });
+
+  it("las tarjetas muestran las 12, sin registro de tarjetas abiertas", () => {
     const { container } = render(<Tarjetas rol="Psicóloga" edad="ninos" />);
-    abrir("Tristeza");
+    for (const n of nuevas) expect(container.textContent).toContain(n);
+    fireEvent.click(screen.getAllByRole("button").find((b) => b.textContent?.includes("Asco"))!);
+    expect(container.textContent).not.toMatch(/Tarjetas abiertas|Toca una tarjeta para ampliarla/);
+    expect(screen.getByText(/Soy el Asco/)).toBeInTheDocument();
+  });
+
+  it("para niños explica con la voz del personaje y un dibujo; para adolescentes, con la definición sobria", () => {
+    const k = render(<Tarjetas rol="Psicóloga" edad="ninos" />);
+    fireEvent.click(screen.getAllByRole("button").find((b) => b.textContent?.includes("Tristeza"))!);
     expect(screen.getByText(/Hola, soy la Tristeza/)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Dibujo de Tristeza" })).toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/orientativa|cada persona puede sentirla/i);
-  });
-
-  it("para adolescentes muestra la definición sobria, sin la frase 'idea orientativa'", () => {
-    const { container } = render(<Tarjetas rol="Psicóloga" edad="adolescentes" />);
-    abrir("Enojo");
+    expect(k.container.textContent).not.toMatch(/orientativa|cada persona puede sentirla/i);
+    k.unmount();
+    const t = render(<Tarjetas rol="Psicóloga" edad="adolescentes" />);
+    fireEvent.click(screen.getAllByRole("button").find((b) => b.textContent?.includes("Enojo"))!);
     expect(screen.getByText(/Es una emoción que aparece cuando algo nos molesta/)).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: "Dibujo de Enojo" })).toBeNull();
-    expect(container.textContent).not.toMatch(/orientativa|cada persona puede sentirla/i);
+    expect(t.container.textContent).not.toMatch(/orientativa|cada persona puede sentirla/i);
+  });
+
+  it("la ruleta tiene las 12 caras bien centradas (sin clases -translate que las desplacen doble)", () => {
+    const { container } = render(<Ruleta rol="Psicóloga" edad="ninos" />);
+    const caras = [...container.querySelectorAll<HTMLElement>("[style*='translate(-50%,-50%)']")];
+    expect(caras).toHaveLength(12);
+    for (const c of caras) expect(c.className).not.toMatch(/translate/);
+  });
+
+  it("el juego de memoria sigue teniendo 12 cartas", () => {
+    render(<Memoria edad="ninos" />);
+    expect(screen.getAllByRole("button", { name: "Carta boca abajo" })).toHaveLength(12);
+  });
+
+  it("termómetro, diario y mapa de lo que me pasa incluyen las emociones nuevas", () => {
+    for (const C of [Termometro, Diario, LoQuePasa]) {
+      const { container, unmount } = render(<C edad="adolescentes" />);
+      // El mapa de lo que me pasa muestra las emociones en uno de sus pasos: se avanza hasta llegar a él.
+      for (let k = 0; k < 6 && !container.textContent?.includes("Nervios"); k++) {
+        const sig = screen.queryByRole("button", { name: /Siguiente/ });
+        if (!sig || (sig as HTMLButtonElement).disabled) break;
+        fireEvent.click(sig);
+      }
+      for (const n of nuevas) expect(container.textContent).toContain(n);
+      expect(container.textContent).not.toContain("Ansiedad");
+      unmount();
+    }
   });
 });
