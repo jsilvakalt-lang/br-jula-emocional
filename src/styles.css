@@ -73,7 +73,10 @@
   --color-emo-sorpresa: var(--emo-sorpresa);
   --color-emo-verguenza: var(--emo-verguenza);
   --color-emo-frustracion: var(--emo-frustracion);
-  --color-emo-ansiedad: var(--emo-ansiedad);
+  --color-emo-nervios: var(--emo-nervios);
+  --color-emo-asco: var(--emo-asco);
+  --color-emo-envidia: var(--emo-envidia);
+  --color-emo-orgullo: var(--emo-orgullo);
   --color-semaforo-rojo: var(--semaforo-rojo);
   --color-semaforo-amarillo: var(--semaforo-amarillo);
   --color-semaforo-verde: var(--semaforo-verde);
@@ -135,7 +138,10 @@
   --emo-sorpresa: oklch(0.87 0.07 65);
   --emo-verguenza: oklch(0.86 0.06 15);
   --emo-frustracion: oklch(0.8 0.07 55);
-  --emo-ansiedad: oklch(0.86 0.05 190);
+  --emo-nervios: oklch(0.86 0.05 190);
+  --emo-asco: oklch(0.87 0.1 118);
+  --emo-envidia: oklch(0.78 0.08 172);
+  --emo-orgullo: oklch(0.76 0.1 305);
   --blush: oklch(0.72 0.11 25 / 0.45);
   --semaforo-rojo: oklch(0.66 0.13 30);
   --semaforo-amarillo: oklch(0.84 0.12 85);
@@ -152,6 +158,9 @@
   --ink-10: oklch(0.6 0.1 300);
   --ink-11: oklch(0.7 0.1 0);
   --ink-12: oklch(0.99 0.008 85);
+  --ink-13: oklch(0.6 0.11 122);
+  --ink-14: oklch(0.55 0.08 175);
+  --ink-15: oklch(0.55 0.12 305);
   --shadow-soft: 0 10px 30px -15px oklch(0.4 0.04 60 / 0.25);
 }
 
