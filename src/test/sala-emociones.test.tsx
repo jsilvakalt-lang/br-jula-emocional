@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { EmotionFace } from "@/components/app/EmotionFace";
+import { EmotionFace, precargarIlustraciones } from "@/components/app/EmotionFace";
 import { EmotionScene } from "@/components/app/EmotionScene";
 import { Diario } from "@/components/sala/Diario";
 import { LoQuePasa } from "@/components/sala/LoQuePasa";
@@ -167,20 +168,38 @@ describe("Emociones en todas las actividades", () => {
     expect(emociones.map((e) => e.nombre)).not.toContain("Ansiedad");
   });
 
-  it("las caras no tienen 'pelo' y existen las 12", () => {
+  it("cada emoción muestra su ilustración, la misma para niños y adolescentes", () => {
     for (const e of emociones) {
       for (const sobrio of [false, true]) {
-        const { container, unmount } = render(<EmotionFace id={e.id} sobrio={sobrio} />);
-        expect(container.querySelector("path[opacity='0.35']")).toBeNull();
-        expect(screen.getByRole("img", { name: e.nombre })).toBeInTheDocument();
+        const { unmount } = render(<EmotionFace id={e.id} sobrio={sobrio} />);
+        expect(screen.getByRole("img", { name: e.nombre })).toHaveAttribute("src", `/emocion-${e.id}.png`);
         unmount();
       }
     }
   });
 
-  it("la vergüenza tiene mejillas sonrojadas también en la versión de adolescentes", () => {
-    const { container } = render(<EmotionFace id="verguenza" sobrio />);
-    expect(container.querySelectorAll("ellipse")).toHaveLength(2);
+  it("existe el archivo de ilustración de cada emoción en la carpeta public", () => {
+    for (const e of emociones) expect(existsSync(`public/emocion-${e.id}.png`), `falta public/emocion-${e.id}.png`).toBe(true);
+  });
+
+  it("las ilustraciones son livianas (menos de 30 KB cada una) para que carguen rápido", () => {
+    for (const e of emociones) expect(statSync(`public/emocion-${e.id}.png`).size, `public/emocion-${e.id}.png pesa demasiado`).toBeLessThan(30 * 1024);
+  });
+
+  it("las 12 ilustraciones se precargan de una vez", () => {
+    const pedidas: string[] = [];
+    const Original = window.Image;
+    window.Image = class { set src(v: string) { pedidas.push(v); } } as unknown as typeof Image;
+    try { precargarIlustraciones(true); } finally { window.Image = Original; }
+    expect(pedidas.sort()).toEqual(emociones.map((e) => `/emocion-${e.id}.png`).sort());
+  });
+
+  it("cada emoción tiene su tono suave definido en el diseño (para el fondo de las tarjetas)", () => {
+    const css = readFileSync("src/styles.css", "utf8");
+    for (const e of emociones) {
+      expect(e.suave).toBe(`bg-emo-${e.id}-soft`);
+      expect(css).toContain(`--color-emo-${e.id}-soft:`);
+    }
   });
 
   it("los textos no usan diminutivos", () => {
@@ -204,6 +223,14 @@ describe("Emociones en todas las actividades", () => {
     fireEvent.click(screen.getAllByRole("button").find((b) => b.textContent?.includes("Asco"))!);
     expect(container.textContent).not.toMatch(/Tarjetas abiertas|Toca una tarjeta para ampliarla/);
     expect(screen.getByText(/Soy el Asco/)).toBeInTheDocument();
+  });
+
+  it("las tarjetas usan el tono suave de cada color, para niños y adolescentes", () => {
+    for (const edad of ["ninos", "adolescentes"] as const) {
+      const { unmount } = render(<Tarjetas rol="Psicóloga" edad={edad} />);
+      for (const e of emociones) expect(screen.getAllByRole("button").find((b) => b.textContent?.includes(e.nombre))!.className).toContain(e.suave);
+      unmount();
+    }
   });
 
   it("para niños explica con la voz del personaje y un dibujo; para adolescentes, con la definición sobria", () => {
